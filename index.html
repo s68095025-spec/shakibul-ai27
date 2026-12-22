@@ -71,7 +71,7 @@ button:active{transform:scale(.95)}
 const log=document.getElementById('log'),orb=document.getElementById('orb'),q=document.getElementById('q');
 function say(t,me){const p=document.createElement('p');p.textContent=t;if(me)p.className='me';log.append(p);log.scrollTop=log.scrollHeight}
 const URL_='https://drkgaflkqtixlmrhfmh.supabase.co',ANON='sb_publishable_rI6Jem0EobYCpVk__qYwKQ_084tq74C';
-const $=i=>document.getElementById(i),hist=[];
+const KEY ="sb_publishable_rI6Jem0EobYCpVk__qYwKQ_084tq74C";
 let ses=JSON.parse(localStorage.getItem('ses')||'null'),me;
 const keep=d=>{ses=d;localStorage.setItem('ses',JSON.stringify(d))};
 async function api(path,body,retry=true){
