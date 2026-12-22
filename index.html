@@ -70,7 +70,7 @@ button:active{transform:scale(.95)}
 <script>
 const log=document.getElementById('log'),orb=document.getElementById('orb'),q=document.getElementById('q');
 function say(t,me){const p=document.createElement('p');p.textContent=t;if(me)p.className='me';log.append(p);log.scrollTop=log.scrollHeight}
-const URL_='YOUR_SUPABASE_URL',ANON='YOUR_SUPABASE_ANON_KEY';
+const URL_='https://drkgaflkqtixlmrhfmh.supabase.co',ANON='sb_publishable_rI6Jem0EobYCpVk__qYwKQ_084tq74C';
 const $=i=>document.getElementById(i),hist=[];
 let ses=JSON.parse(localStorage.getItem('ses')||'null'),me;
 const keep=d=>{ses=d;localStorage.setItem('ses',JSON.stringify(d))};
