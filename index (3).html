@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>শাকিবুলের AI এজেন্ট</title>
+<meta name="claude:search" content="শাকিবুলের বাংলা AI এজেন্টের ইন্টারফেস ডেমো। গাঢ় রঙের পর্দায় কথোপকথন, ঘূর্ণায়মান গোলক, চ্যাট বক্স ও কাজের তালিকা আছে। A dark Bengali AI assistant mockup.">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#061513;--card:#0d2420;--ink:#e8fff7;--dim:#8fb8ac;--a:#35e6c4;--b:#ffc857;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Hind Siliguri',sans-serif}
+main{max-width:420px;margin:auto;padding:16px}
+h1{font-size:20px;text-align:center;margin:0 0 12px}
+h2{font-size:16px;margin:20px 0 8px}
+.box{background:var(--card);border:1px solid var(--a);border-radius:16px;padding:12px}
+#log{height:190px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+#log p{margin:0;max-width:85%;padding:6px 10px;border-radius:12px;background:#14342e}
+#log p.me{align-self:flex-end;background:#3b3216}
+.orb{width:170px;height:170px;margin:18px auto;position:relative;border-radius:50%;border:1px solid var(--a);background:radial-gradient(circle,var(--a),transparent 62%)}
+.orb i{position:absolute;inset:4px 48px;border:2px solid var(--b);border-radius:50%;animation:spin 8s linear infinite}
+.orb i+i{border-color:var(--a);animation-duration:5s;animation-direction:reverse}
+.talk i{animation-duration:1s}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.orb i{animation:none}}
+form{display:flex;gap:8px;margin-top:8px}
+input[type=text]{flex:1;min-width:0;background:var(--card);color:var(--ink);border:1px solid var(--dim);border-radius:24px;padding:10px 14px;font:inherit}
+button{background:var(--a);color:var(--bg);border:0;border-radius:24px;padding:8px 16px;font:600 15px 'Hind Siliguri',sans-serif}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chips button{background:var(--card);color:var(--ink);border:1px solid var(--dim)}
+label{display:block;padding:6px 0}
+small{display:block;color:var(--dim);text-align:center;margin-top:16px}
+body{background:radial-gradient(circle at 50% 35%,#10443a,var(--bg) 65%) fixed}
+h1{font-size:26px;text-shadow:0 0 14px var(--a)}
+.box{box-shadow:0 0 18px #35e6c455,inset 0 0 24px #35e6c418}
+.hub{display:grid;grid-template-columns:104px 1fr;align-items:center;gap:18px;margin:18px 0}
+.nodes{display:grid;gap:14px}
+.nodes button{--c:#4cc9ff;position:relative;background:var(--card);color:var(--c);border:1.5px solid var(--c);box-shadow:0 0 12px var(--c);padding:7px 4px}
+.nodes button::after{content:'';position:absolute;left:100%;top:50%;width:20px;height:2px;background:var(--c);box-shadow:0 0 8px var(--c)}
+.nodes button:nth-child(2){--c:#ff8a4c}.nodes button:nth-child(3){--c:#f2f2ff}.nodes button:nth-child(4){--c:#5dff7a}
+.orb{width:100%;max-width:230px;height:auto;aspect-ratio:1;margin:auto;box-shadow:0 0 34px #35e6c477,inset 0 0 34px #35e6c455}
+.orb canvas{position:absolute;inset:0;width:100%;height:100%}
+.orb i{inset:3% 30%}
+button:active{transform:scale(.95)}
+</style>
+</head>
+<body>
+<section id="gate" style="max-width:420px;margin:auto;padding:16px"><h1>SHAKIBUL AI</h1><p id="msg" aria-live="polite">লগইন করুন</p>
+<form id="auth" style="flex-direction:column"><input type="text" id="em" inputmode="email" autocapitalize="off" placeholder="ইমেইল"><input type="text" id="pw" style="-webkit-text-security:disc" autocapitalize="off" autocomplete="off" placeholder="পাসওয়ার্ড"><button>লগইন</button><button type="button" id="up">অ্যাকাউন্ট খুলে অনুরোধ পাঠান</button></form>
+<p class="chips"><button type="button" id="re">আবার দেখুন</button><button type="button" class="out">লগআউট</button></p></section>
+<main hidden>
+<h1>শাকিবুল AI</h1>
+<div class="box" id="log" aria-live="polite"></div>
+<div class="hub"><div class="nodes"><button type="button" data-m="মেমোরিতে আছে: আমার নির্মাতা শাকিবুল।">মেমোরি</button><button type="button" data-m="নিচের বক্সে লিখে চ্যাট করুন।">চ্যাট</button><button type="button" data-m="আমার স্বভাব: ভদ্র, সহায়ক আর বাংলায় সাবলীল।">সোল</button><button type="button" data-m="সেটিংস পূর্ণ অ্যাপে যুক্ত হবে।">সেটিংস</button></div>
+<div class="orb" id="orb"><canvas id="c" width="460" height="460" aria-hidden="true"></canvas><i></i><i></i></div></div>
+<div class="chips"><button type="button" id="mic">🎤 বলুন</button>
+<button type="button">তুমি কে?</button>
+<button type="button">তোমাকে কে বানিয়েছে?</button>
+<button type="button">তুমি কী করতে পারবে?</button>
+</div>
+<form id="f"><input type="text" id="q" placeholder="এখানে লিখুন" aria-label="আপনার বার্তা"><button>পাঠান</button></form>
+<h2>আজকের কাজ</h2>
+<div class="box" id="tasks">
+<label><input type="checkbox"> ইন্টারফেস পছন্দ করা</label>
+<label><input type="checkbox"> Gemini API key নেওয়া</label>
+<label><input type="checkbox"> APK বানানো</label>
+</div>
+<small>ভার্সন ২: চ্যাট, ভয়েস ও অ্যাডমিন। ফোন নিয়ন্ত্রণ পরের ভার্সনে।</small>
+<div class="chips" style="margin-top:14px"><button type="button" id="adm" hidden>অ্যাডমিন প্যানেল</button><button type="button" class="out">লগআউট</button></div><div id="panel"></div></main>
+<script>
+const log=document.getElementById('log'),orb=document.getElementById('orb'),q=document.getElementById('q');
+function say(t,me){const p=document.createElement('p');p.textContent=t;if(me)p.className='me';log.append(p);log.scrollTop=log.scrollHeight}
+const URL_='YOUR_SUPABASE_URL',ANON='YOUR_SUPABASE_ANON_KEY';
+const $=i=>document.getElementById(i),hist=[];
+let ses=JSON.parse(localStorage.getItem('ses')||'null'),me;
+const keep=d=>{ses=d;localStorage.setItem('ses',JSON.stringify(d))};
+async function api(path,body,retry=true){
+const r=await fetch(URL_+path,{method:body?'POST':'GET',headers:{apikey:ANON,'Content-Type':'application/json',...(ses&&{Authorization:'Bearer '+ses.access_token})},body:body&&JSON.stringify(body)});
+if(r.status===401&&retry&&ses){const t=await fetch(URL_+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:ANON,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:ses.refresh_token})});if(t.ok){keep(await t.json());return api(path,body,false)}}
+const x=await r.text(),d=x?JSON.parse(x):null;if(!r.ok)throw Error(d?.error_description||d?.msg||d?.message||d?.error||r.status);return d}
+function lock(m){$('gate').hidden=false;document.querySelector('main').hidden=true;$('panel').textContent='';$('msg').textContent=m}
+async function check(){if(!ses)return lock('লগইন করুন');
+try{const u=await api('/auth/v1/user');me=(await api('/rest/v1/profiles?select=*&id=eq.'+u.id))[0];
+if(me.status!=='approved')return lock('Access Denied। অবস্থা: '+me.status);
+$('gate').hidden=true;document.querySelector('main').hidden=false;$('adm').hidden=me.role!=='admin'}catch(e){lock(e.message)}}
+async function sign(path){try{const d=await api(path,{email:$('em').value.trim(),password:$('pw').value},false);
+if(!d.access_token)return lock('ইমেইল যাচাই করে লগইন করুন');keep(d);$('pw').value='';await api('/rest/v1/rpc/touch_login',{});check()}catch(e){lock(e.message)}}
+$('auth').onsubmit=e=>{e.preventDefault();sign('/auth/v1/token?grant_type=password')};
+$('up').onclick=()=>sign('/auth/v1/signup');$('re').onclick=check;
+document.querySelectorAll('.out').forEach(b=>b.onclick=()=>{keep(null);hist.length=0;log.textContent='';lock('লগআউট হয়েছে')});
+async function send(t){say(t,true);orb.classList.add('talk');hist.push({role:'user',parts:[{text:t}]});
+try{const d=await api('/functions/v1/agent',{contents:hist.slice(-11)});hist.push({role:'model',parts:[{text:d.text}]});say(d.text);if(window.Phone)Phone.speak(d.text)}
+catch(e){hist.pop();say('সমস্যা: '+e.message);check()}
+orb.classList.remove('talk')}
+function el(tag,text,parent){const n=document.createElement(tag);n.textContent=text;parent.append(n);return n}
+async function mfa(){const u=await api('/auth/v1/user');let f=(u.factors||[]).find(f=>f.status==='verified'),p=$('panel');p.textContent='';
+if(!f){for(const o of u.factors||[])await fetch(URL_+'/auth/v1/factors/'+o.id,{method:'DELETE',headers:{apikey:ANON,Authorization:'Bearer '+ses.access_token}});
+f=await api('/auth/v1/factors',{factor_type:'totp'});el('p','Authenticator অ্যাপে এই key যোগ করুন: '+f.totp.secret,p).style.cssText='user-select:all;word-break:break-all'}
+const i=el('input','',p);i.type='text';i.inputMode='numeric';i.placeholder='৬ সংখ্যার কোড';
+el('button','যাচাই করুন',p).onclick=async()=>{try{const c=await api('/auth/v1/factors/'+f.id+'/challenge',{});keep(await api('/auth/v1/factors/'+f.id+'/verify',{challenge_id:c.id,code:i.value.trim()}));admin()}catch(e){el('p',e.message,p)}}}
+async function admin(){const p=$('panel');try{
+if(JSON.parse(atob(ses.access_token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).aal!=='aal2')return mfa();
+const users=await api('/rest/v1/profiles?select=*&order=created_at.desc'),logs=await api('/rest/v1/logs?select=*&order=id.desc&limit=200');
+p.textContent='';const n=s=>users.filter(u=>u.status===s).length,mail=id=>users.find(u=>u.id===id)?.email||id;
+el('h2',`মোট ${users.length}, অপেক্ষমাণ ${n('pending')}, অনুমোদিত ${n('approved')}, ব্লকড ${n('blocked')}`,p);
+for(const u of users.filter(u=>u.role!=='admin')){const c=el('div','',p);c.className='box';el('b',u.email,c);
+el('p',`${u.status} | যোগ: ${new Date(u.created_at).toLocaleDateString()} | শেষ লগইন: ${u.last_login?new Date(u.last_login).toLocaleString():'নেই'}`,c);
+for(const[s,l]of[['approved','Approve / Grant'],['rejected','Reject'],['blocked','Block'],['revoked','Revoke']])el('button',l,c).onclick=async()=>{try{await api('/rest/v1/rpc/set_status',{target:u.id,s});admin()}catch(e){say(e.message)}}}
+el('h2','সাম্প্রতিক কার্যকলাপ',p);for(const l of logs.slice(0,30))el('p',`${new Date(l.at).toLocaleString()} | ${mail(l.user_id)} | ${l.action.replace(/[0-9a-f-]{36}/,mail)}`,p)
+}catch(e){el('p',e.message,p)}}
+$('adm').onclick=admin;check();
+document.getElementById('mic').onclick=()=>window.Phone?Phone.listen():say('ভয়েস শুধু অ্যাপে কাজ করবে।');
+document.getElementById('f').onsubmit=e=>{e.preventDefault();const t=q.value.trim();if(t){send(t);q.value=''}};
+document.querySelectorAll('.chips button:not(#mic)').forEach(b=>b.onclick=()=>send(b.textContent));
+say('আসসালামু আলাইকুম! আমি শাকিবুল AI।');
+document.querySelectorAll('.nodes button').forEach(b=>b.onclick=()=>say(b.dataset.m));
+const x=document.getElementById('c').getContext('2d'),N=420,still=matchMedia('(prefers-reduced-motion:reduce)').matches;let a=0;
+function draw(){x.clearRect(0,0,460,460);const fast=orb.classList.contains('talk');a+=fast?.04:.007;
+for(let k=0;k<N;k++){const y=1-2*(k+.5)/N,r=Math.sqrt(1-y*y),t=k*2.39996+a,z=Math.sin(t)*r,s=185*(fast?1+.06*Math.sin(a*9+k):1);
+x.globalAlpha=.3+.35*(z+1);x.fillStyle=k%3?'#35e6c4':'#ffc857';x.fillRect(230+Math.cos(t)*r*s,230+y*s,3+z,3+z)}
+if(!still)requestAnimationFrame(draw)}
+draw();
+</script>
+</body>
+</html>
